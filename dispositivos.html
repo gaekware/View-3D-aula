@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sonda de capacidades</title>
+    <style>
+      :root {
+        --fundo: #0e0f13;
+        --fundo-bloco: #171922;
+        --fundo-sub: #1e2130;
+        --texto: #f2f4f8;
+        --texto-fraco: #a8b0c2;
+        --borda: #2c3040;
+        --sim: #22c55e;
+        --nao: #ef4444;
+        --duvida: #f59e0b;
+        --neutro: #64748b;
+        --destaque: #4f7cff;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        background: var(--fundo);
+        color: var(--texto);
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 18px;
+        line-height: 1.55;
+        padding: 24px 16px 96px;
+      }
+
+      main { max-width: 820px; margin: 0 auto; }
+
+      header.topo { margin-bottom: 24px; }
+      header.topo h1 { font-size: 1.5rem; line-height: 1.25; }
+      header.topo p { color: var(--texto-fraco); margin-top: 8px; }
+      header.topo a { color: var(--destaque); }
+
+      .botoes { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 12px; }
+
+      button {
+        flex: 1 1 220px;
+        min-height: 60px;
+        padding: 14px 18px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: var(--destaque);
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      button:disabled { background: #2b3040; color: #6b7286; cursor: not-allowed; }
+
+      .aviso {
+        margin: 8px 0 24px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--borda);
+        background: var(--fundo-bloco);
+        color: var(--texto-fraco);
+      }
+      .aviso-erro { border-color: var(--nao); color: #ffd9d9; }
+
+      .bloco {
+        background: var(--fundo-bloco);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .bloco > h2 { font-size: 1.15rem; margin-bottom: 4px; }
+
+      .veredito { border-color: var(--destaque); }
+      .veredito-rotulo { color: var(--texto-fraco); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; }
+      .veredito h1 { font-size: 1.75rem; line-height: 1.2; margin: 6px 0; word-break: break-word; }
+      .veredito-frase { font-size: 1.05rem; }
+      .veredito-graus { margin-top: 8px; color: var(--texto-fraco); }
+
+      .nota { color: var(--texto-fraco); font-size: 0.95rem; margin-bottom: 12px; }
+
+      .linha {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        padding: 10px 0;
+        border-top: 1px solid var(--borda);
+      }
+      .linha:first-of-type { border-top: none; }
+      .rotulo { flex: 0 0 220px; color: var(--texto-fraco); font-family: ui-monospace, monospace; word-break: break-word; }
+      .corpo { flex: 1 1 240px; min-width: 0; }
+      .valor { word-break: break-word; }
+      .evidencia { color: var(--texto-fraco); font-size: 0.85rem; margin-top: 4px; }
+
+      .marca {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid currentColor;
+      }
+      .marca-sim { color: var(--sim); }
+      .marca-nao { color: var(--nao); }
+      .marca-duvida { color: var(--duvida); }
+      .marca-neutro { color: var(--texto-fraco); }
+
+      .regime { padding: 12px 0; border-top: 1px solid var(--borda); }
+      .regime:first-of-type { border-top: none; }
+      .regime-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .regime-cabeca h3 { font-size: 1.05rem; }
+      .pretensao { margin-top: 6px; }
+
+      .sub {
+        background: var(--fundo-sub);
+        border-radius: 10px;
+        padding: 14px;
+        margin-top: 16px;
+      }
+      .sub > h3 { font-size: 1rem; margin-bottom: 4px; }
+
+      .entrada { padding: 10px 0; border-top: 1px solid var(--borda); }
+      .entrada:first-of-type { border-top: none; }
+      .entrada h4 { font-size: 0.95rem; margin-bottom: 6px; color: var(--destaque); }
+
+      pre.cadeia, pre.bruto {
+        background: #0b0c10;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        padding: 12px;
+        font-family: ui-monospace, monospace;
+        font-size: 0.8rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-x: auto;
+      }
+      summary { cursor: pointer; font-weight: 600; }
+      details[open] > summary { margin-bottom: 12px; }
+
+      @media (max-width: 560px) {
+        body { font-size: 17px; }
+        .rotulo { flex: 1 1 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="topo">
+        <h1>O que este aparelho oferece</h1>
+        <p>
+          Esta página não desenha nada. Ela pergunta ao aparelho o que ele
+          oferece e mostra a resposta aqui mesmo, no aparelho que respondeu.
+          Abra o mesmo endereço num visor, num celular e num desktop: os três
+          relatórios serão diferentes.
+        </p>
+        <p><a href="/index.html">Ir para a bancada com renderização</a></p>
+      </header>
+
+      <div class="botoes">
+        <button id="sondar-vr" type="button">Sondar no regime imersivo</button>
+        <button id="sondar-ar" type="button">Sondar no regime aumentado</button>
+      </div>
+      <p id="aviso" class="aviso">Consultando o aparelho...</p>
+
+      <div id="relatorio"></div>
+    </main>
+
+    <script type="module" src="/src/bancada/devices/main.ts"></script>
+  </body>
+</html>

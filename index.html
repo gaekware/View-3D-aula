@@ -8,6 +8,7 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { height: 100%; overflow: hidden; background: #101015; }
       #app { position: fixed; inset: 0; }
+      #info a { color: #8fb0ff; pointer-events: auto; }
       #info {
         position: fixed;
         top: 12px;
@@ -24,7 +25,10 @@
   </head>
   <body>
     <div id="app"></div>
-    <div id="info">Clique em <b>ENTER VR</b> ou <b>START AR</b>. No desktop, arraste para orbitar.</div>
+    <div id="info">
+      Clique em <b>ENTER VR</b> ou <b>START AR</b>. No desktop, arraste para orbitar.<br />
+      <a href="/dispositivos.html">Relatorio de capacidades deste aparelho</a>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
