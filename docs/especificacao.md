@@ -92,6 +92,12 @@ proposital: o corpo dos módulos tem chanfros, gravações e alavanca, que não
 compensa modelar por código; o trilho, a placa, o pente e os bornes são prismas e
 extrusões, que não compensa importar.
 
+Os bornes superiores que a seção 12 acrescenta por código — dois prismas de
+5 × 4 mm em cada um dos dez módulos — entram no composto do próprio módulo, e não
+como linha desta tabela. É por isso que o total continua em 32 instâncias e 11
+malhas depois daquele acréscimo; eles aparecem na soma de triângulos da seção 12,
+que é onde importam.
+
 ## 4. O espaço e as escalas
 
 | Elemento | Medida real |
@@ -262,7 +268,10 @@ primeiro nele.
 
 ## 10. Orçamento e desempenho
 
-**Contagem.** 32 instâncias em 12 posições de trilho, 11 malhas distintas, 4 materiais.
+**Contagem.** 32 instâncias em 12 posições de trilho, 11 malhas distintas, 6
+materiais com textura. As 32 instâncias foram reconferidas linha a linha contra a
+tabela da seção 3 e fecham; os materiais eram declarados como 4 e não fechavam —
+a lista está na seção 12 e tem seis entradas com textura própria.
 
 **Metas de fluidez.** 60 quadros por segundo no regime de tela, na máquina do
 laboratório com vídeo integrado; 72 no visor; nunca abaixo de 45 sustentados por
@@ -278,8 +287,18 @@ negociável para baixo.
 | Disjuntor unipolar, cada | 3 mil triângulos |
 | Bipolar e DR, cada | 5 mil triângulos |
 | Placa, trilho, pente, bornes, espelho | 1 mil triângulos cada |
+| Etiqueta, bandeja, bornes superiores | 200 triângulos cada |
 | Bancada de apoio | 4 mil triângulos |
-| Texturas | 1024 × 1024, no máximo 4 mapas distintos |
+| Texturas | 1024 × 1024 por mapa; até 6 conjuntos de textura, somando no máximo 12 mapas, mais o HDRI de ambiente |
+
+**Por que o teto de textura mudou.** Ele dizia "no máximo 4 mapas distintos", e
+não cabia — o número contava materiais e escrevia mapas, que não é a mesma coisa.
+Um material PBR do ambientCG já chega com três mapas sozinho (cor, normal e
+rugosidade), e a cena tem seis conjuntos: os dois do ambientCG, o atlas de
+etiquetas do grupo, a textura embutida de cada um dos dois disjuntores importados
+e a da bancada. Somam doze mapas, mais o HDRI de ambiente, que é textura mas não
+compete com esses. O teto acima é a realidade medida, com a folga de sempre; o
+que não muda é a resolução de 1024 × 1024, que continua sendo o limite por mapa.
 
 **Repetição barata e repetição cara.** Os oito disjuntores unipolares são a mesma
 malha com o mesmo material, diferindo apenas na etiqueta — são desenhados como
@@ -292,7 +311,11 @@ exatamente o que a coluna "Origem" da seção 3 evita.
 
 1. Sombras dinâmicas saem; fica só a sombra de contato sob a peça na mão.
 2. As etiquetas viram um plano único com atlas, em vez de dez planos.
-3. Os modelos de disjuntor caem para a versão de 800 triângulos.
+3. Os disjuntores importados são desligados e no lugar deles entram prismas
+   construídos por código, com as medidas da seção 4 — é o mesmo caminho já
+   previsto no plano B da seção 12, e não depende de nenhum arquivo novo. O ganho
+   maior nem é de triângulos: some junto a textura embutida de cada um dos dois
+   modelos, e com ela dois dos seis conjuntos da tabela acima.
 4. A bancada de apoio sai; sobram placa e trilho no vazio.
 5. Por último, e só por último, o trilho vai de dez módulos para seis: geral, DR
    e quatro unipolares, em oito posições.
@@ -367,16 +390,47 @@ CC BY 4.0. A bancada é CC0 e não exige atribuição; o crédito que ela recebe
 `README.md` é cortesia do grupo, não obrigação de licença.
 
 **Contagem dos modelos escolhidos, contra o teto da seção 10.** O unipolar tem
-2.000 triângulos e o corpo largo tem 2.700 — ambos abaixo dos tetos de 3.000 e
-5.000. Oito unipolares, duas peças largas e a bancada somam cerca de 25 mil
-triângulos; com a geometria construída por código, a cena fica perto de 30 mil,
-contra o teto de 150 mil. A folga é grande de propósito: o teto foi escrito para
-sobreviver a uma troca de modelo no meio do caminho.
+2.000 triângulos e o corpo largo tem 2.700 — números conferidos na página de
+origem, ambos abaixo dos tetos de 3.000 e 5.000. A soma da cena inteira, refeita
+instância por instância a partir da tabela da seção 3 e já com os bornes
+superiores que esta seção acrescenta:
 
-**A ressalva que o modelo escolhido traz, e o que ela obriga.** O autor do
-unipolar declara que os terminais de conexão e as faces laterais não estão
-modelados. Isso não é detalhe cosmético nesta cena: o barramento pente assenta
-justamente sobre os bornes superiores, e sem eles não há sobre o que assentar.
+| Peça | Instâncias | Triângulos cada | Subtotal |
+| --- | --- | --- | --- |
+| Disjuntor unipolar (importado, medido) | 8 | 2.000 | 16.000 |
+| Disjuntor geral bipolar (importado, medido) | 1 | 2.700 | 2.700 |
+| Dispositivo diferencial (importado, medido) | 1 | 2.700 | 2.700 |
+| Bancada de apoio (importado, ainda no teto) | 1 | 4.000 | 4.000 |
+| Placa de fundo (prisma) | 1 | 12 | 12 |
+| Trilho DIN (perfil extrudado) | 1 | 120 | 120 |
+| Borne de terminal (prisma simplificado) | 6 | 40 | 240 |
+| Barramento pente (espinha e oito dentes) | 1 | 150 | 150 |
+| Espelho frontal (moldura com vão) | 1 | 60 | 60 |
+| Etiqueta de circuito (plano) | 10 | 2 | 20 |
+| Bandeja de peças | 1 | 50 | 50 |
+| Bornes superiores (2 prismas × 10 módulos) | 20 | 12 | 240 |
+| **Total** | **32 instâncias** | | **26.292** |
+
+São **cerca de 26 mil triângulos**, e não os "perto de 30 mil" que esta seção
+declarava antes de a soma ser feita peça a peça. Os importados respondem por
+25.400 e tudo o que é construído por código cabe em menos de 900 — a geometria
+própria desta cena é barata a ponto de não disputar o orçamento, e quem o gasta
+são os três arquivos que vêm de fora — o bipolar e o DR saem do mesmo `.glb`.
+
+Duas ressalvas honestas sobre a tabela. A bancada entra pelo teto de 4.000 e não
+por medição, porque o modelo específico do Poly Haven ainda não foi escolhido; se
+o escolhido vier mais pesado, é o teto da seção 10 que o barra. E as peças por
+código entram por estimativa de projeto, não por contagem de arquivo — elas ainda
+não existem. Levando tudo ao pior caso, com cada peça encostada no seu teto da
+seção 10, a cena chegaria a 54.200 triângulos: ainda pouco mais de um terço do
+teto de 150 mil. A folga é grande de propósito, e é ela que permite sobreviver a
+uma troca de modelo no meio do caminho.
+
+**A ressalva que o modelo escolhido traz, e o que ela obriga.** O autor declara,
+na página dos **dois** modelos, que os terminais de conexão e as faces laterais
+não estão modelados. Isso não é detalhe cosmético nesta cena: o barramento pente
+assenta justamente sobre os bornes superiores, e sem eles não há sobre o que
+assentar.
 Decisão tomada: os bornes superiores entram como geometria construída por código
 — são dois prismas de 5 × 4 mm por módulo — acrescentados ao modelo importado.
 O custo é desprezível e o encaixe do pente ganha uma superfície de verdade.
