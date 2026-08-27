@@ -288,7 +288,7 @@ negociável para baixo.
 | Bipolar e DR, cada | 5 mil triângulos |
 | Placa, trilho, pente, bornes, espelho | 1 mil triângulos cada |
 | Etiqueta, bandeja, bornes superiores | 200 triângulos cada |
-| Bancada de apoio | 4 mil triângulos |
+| Bancada de apoio | 2.150 triângulos (modelo "Wooden Table 01", medido) |
 | Texturas | 1024 × 1024 por mapa; até 6 conjuntos de textura, somando no máximo 12 mapas, mais o HDRI de ambiente |
 
 **Por que o teto de textura mudou.** Ele dizia "no máximo 4 mapas distintos", e
@@ -309,14 +309,13 @@ exatamente o que a coluna "Origem" da seção 3 evita.
 
 **Ordem de degradação, se não couber.**
 
-1. Sombras dinâmicas saem; fica só a sombra de contato sob a peça na mão.
-2. As etiquetas viram um plano único com atlas, em vez de dez planos.
-3. Os disjuntores importados são desligados e no lugar deles entram prismas
-   construídos por código, com as medidas da seção 4 — é o mesmo caminho já
-   previsto no plano B da seção 12, e não depende de nenhum arquivo novo. O ganho
-   maior nem é de triângulos: some junto a textura embutida de cada um dos dois
-   modelos, e com ela dois dos seis conjuntos da tabela acima.
-4. A bancada de apoio sai; sobram placa e trilho no vazio.
+1. Sombras dinâmicas saem; fica só a sombra de contato sob a peça na mão (maior alívio de preenchimento e shading).
+2. Resolução dos mapas de textura da bancada e fundo cai para 512 × 512.
+3. As etiquetas viram um plano único com atlas, em vez de dez planos.
+4. Os disjuntores importados são desligados e no lugar deles entram prismas
+   construídos por código, com as medidas da seção 4 — o ganho maior nem é de
+   triângulos (visto que 24,5k está bem longe do teto de 150k), mas sim a remoção das
+   texturas embutidas dos modelos importados.
 5. Por último, e só por último, o trilho vai de dez módulos para seis: geral, DR
    e quatro unipolares, em oito posições.
 
@@ -359,7 +358,7 @@ seleciona nada — a mesa real limita o giro, e a cena não finge o contrário.
 | --- | --- | --- | --- |
 | Disjuntor unipolar (`.glb`) | "Miniature Circuit Breaker", de GeniusPilot2016 | CC BY 4.0, exige atribuição | sketchfab.com/3d-models/miniature-circuit-breaker-495b1a72038846b99286f7b96a157c1d |
 | Disjuntor bipolar e DR (`.glb`) | "Molded Case Circuit Breaker", de GeniusPilot2016 | CC BY 4.0, exige atribuição | sketchfab.com/3d-models/molded-case-circuit-breaker-0fad56b7b6e747f38338b5988e3863c0 |
-| Bancada de apoio (`.glb`) | Poly Haven, categoria de mesas | CC0 | polyhaven.com/models?c=table |
+| Bancada de apoio (`.glb`) | "Wooden Table 01", de Poly Haven | CC0 | polyhaven.com/a/wooden_table_01 |
 | Material de metal escovado (trilho) | ambientCG | CC0 | ambientcg.com |
 | Material de plástico fosco (módulos) | ambientCG | CC0 | ambientcg.com |
 | Iluminação de ambiente (`.hdr`) | Poly Haven | CC0 | polyhaven.com/hdris |
@@ -400,7 +399,7 @@ superiores que esta seção acrescenta:
 | Disjuntor unipolar (importado, medido) | 8 | 2.000 | 16.000 |
 | Disjuntor geral bipolar (importado, medido) | 1 | 2.700 | 2.700 |
 | Dispositivo diferencial (importado, medido) | 1 | 2.700 | 2.700 |
-| Bancada de apoio (importado, ainda no teto) | 1 | 4.000 | 4.000 |
+| Bancada de apoio (importado, medido) | 1 | 2.150 | 2.150 |
 | Placa de fundo (prisma) | 1 | 12 | 12 |
 | Trilho DIN (perfil extrudado) | 1 | 120 | 120 |
 | Borne de terminal (prisma simplificado) | 6 | 40 | 240 |
@@ -409,20 +408,19 @@ superiores que esta seção acrescenta:
 | Etiqueta de circuito (plano) | 10 | 2 | 20 |
 | Bandeja de peças | 1 | 50 | 50 |
 | Bornes superiores (2 prismas × 10 módulos) | 20 | 12 | 240 |
-| **Total** | **32 instâncias** | | **26.292** |
+| **Total** | **32 instâncias** | | **24.442** |
 
-São **cerca de 26 mil triângulos**, e não os "perto de 30 mil" que esta seção
+São **cerca de 24,5 mil triângulos**, e não os "perto de 30 mil" que esta seção
 declarava antes de a soma ser feita peça a peça. Os importados respondem por
-25.400 e tudo o que é construído por código cabe em menos de 900 — a geometria
+23.550 e tudo o que é construído por código cabe em menos de 900 — a geometria
 própria desta cena é barata a ponto de não disputar o orçamento, e quem o gasta
 são os três arquivos que vêm de fora — o bipolar e o DR saem do mesmo `.glb`.
 
-Duas ressalvas honestas sobre a tabela. A bancada entra pelo teto de 4.000 e não
-por medição, porque o modelo específico do Poly Haven ainda não foi escolhido; se
-o escolhido vier mais pesado, é o teto da seção 10 que o barra. E as peças por
-código entram por estimativa de projeto, não por contagem de arquivo — elas ainda
-não existem. Levando tudo ao pior caso, com cada peça encostada no seu teto da
-seção 10, a cena chegaria a 54.200 triângulos: ainda pouco mais de um terço do
+Duas ressalvas honestas sobre a tabela. A bancada entra com 2.150 triângulos medidos
+diretamente do modelo "Wooden Table 01" do Poly Haven, fechando o orçamento real da cena.
+As peças por código continuam em 892 triângulos por estimativa de projeto lida da seção 4,
+pois ainda serão construídas. Levando tudo ao pior caso, com cada peça encostada no seu
+teto da seção 10, a cena chegaria a 52.350 triângulos: ainda pouco mais de um terço do
 teto de 150 mil. A folga é grande de propósito, e é ela que permite sobreviver a
 uma troca de modelo no meio do caminho.
 
