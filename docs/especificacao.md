@@ -334,9 +334,9 @@ seleciona nada — a mesa real limita o giro, e a cena não finge o contrário.
 
 | Arquivo | Origem | Licença | Endereço |
 | --- | --- | --- | --- |
-| Disjuntor unipolar (`.glb`) | "Miniature Circuit Breaker", de GeniusPilot2016 | CC-BY, exige atribuição | sketchfab.com/3d-models/miniature-circuit-breaker-495b1a72038846b99286f7b96a157c1d |
-| Disjuntor bipolar e DR (`.glb`) | "Molded Case Circuit Breaker", de GeniusPilot2016 | CC-BY, exige atribuição | sketchfab.com/3d-models/molded-case-circuit-breaker-0fad56b7b6e747f38338b5988e3863c0 |
-| Bancada de apoio (`.glb`) | Poly Haven, categoria de mesas | CC0 | polyhaven.com/models/furniture/table |
+| Disjuntor unipolar (`.glb`) | "Miniature Circuit Breaker", de GeniusPilot2016 | CC BY 4.0, exige atribuição | sketchfab.com/3d-models/miniature-circuit-breaker-495b1a72038846b99286f7b96a157c1d |
+| Disjuntor bipolar e DR (`.glb`) | "Molded Case Circuit Breaker", de GeniusPilot2016 | CC BY 4.0, exige atribuição | sketchfab.com/3d-models/molded-case-circuit-breaker-0fad56b7b6e747f38338b5988e3863c0 |
+| Bancada de apoio (`.glb`) | Poly Haven, categoria de mesas | CC0 | polyhaven.com/models?c=table |
 | Material de metal escovado (trilho) | ambientCG | CC0 | ambientcg.com |
 | Material de plástico fosco (módulos) | ambientCG | CC0 | ambientcg.com |
 | Iluminação de ambiente (`.hdr`) | Poly Haven | CC0 | polyhaven.com/hdris |
@@ -345,9 +345,26 @@ seleciona nada — a mesa real limita o giro, e a cena não finge o contrário.
 
 **Regra de aceitação de ativo:** só entra no repositório arquivo cuja licença
 permita redistribuição. Em consequência, o GrabCAD está fora, apesar de ser a
-fonte mais farta de modelos elétricos: os termos de lá não permitem republicar o
-arquivo. Ativo cuja licença exija atribuição entra com a atribuição escrita nesta
-tabela e no `README`.
+fonte mais farta de modelos elétricos, e a regra foi conferida na fonte: pelos
+*GrabCAD® Website Terms of Use*, um arquivo CAD publicado por um membro é uma
+*User Submission*, e a única licença concedida a quem baixa é a *Cross License*
+da seção 6.2 — `non-sublicensable, non-assignable, and non-transferable`, válida
+para `use, reproduce, copy, modify, adapt, arrange, translate, and create
+derivative works (...) for such user's own benefit and non-commercial, internal
+use`. Direito de distribuir ou exibir publicamente não é concedido, e a seção 4
+proíbe expressamente `otherwise distribute to any third party, or publicly
+perform, display or communicate` o material `(for example, by uploading another
+user's User Submission to another website or application)` — que é exatamente o
+que seria publicar o arquivo neste repositório.
+
+Ativo cuja licença exija atribuição entra com a atribuição escrita nesta tabela e
+no [`README.md`](../README.md) da raiz, que existe desde esta rodada e traz, para
+cada ativo CC-BY, os quatro elementos que a licença cobra — título, autor,
+endereço de origem e a licença nomeada com link — mais a indicação das alterações
+feitas. Título, autor e versão da licença dos dois modelos do Sketchfab foram
+conferidos na página de origem: ambos são de GeniusPilot2016 e ambos estão sob
+CC BY 4.0. A bancada é CC0 e não exige atribuição; o crédito que ela recebe no
+`README.md` é cortesia do grupo, não obrigação de licença.
 
 **Contagem dos modelos escolhidos, contra o teto da seção 10.** O unipolar tem
 2.000 triângulos e o corpo largo tem 2.700 — ambos abaixo dos tetos de 3.000 e
