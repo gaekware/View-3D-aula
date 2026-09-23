@@ -5,6 +5,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { XRScene } from './scene';
 import { setupControllers } from './controllers';
 import { setupARHitTest } from './ar';
+import { Relogio } from './cena/relogio';
+import type { Regime } from './cena/orcamento';
+
+/** Quanto a "máquina lenta" gasta de propósito em cada quadro. */
+const ATRASO_MAQUINA_LENTA_MS = 35;
 
 // --- Renderer ---
 const container = document.getElementById('app') as HTMLDivElement;
@@ -18,9 +23,11 @@ container.appendChild(renderer.domElement);
 // --- Cena ---
 const xr = new XRScene();
 
-// Órbita com o mouse no desktop (fora do modo imersivo)
+// Órbita com o mouse no desktop, de 0,4 a 1,2 m da placa (seção 9)
 const orbit = new OrbitControls(xr.camera, renderer.domElement);
-orbit.target.set(0, 1.2, -1);
+orbit.target.copy(xr.alvo);
+orbit.minDistance = 0.4;
+orbit.maxDistance = 1.2;
 orbit.update();
 
 // --- Controllers XR ---
@@ -42,15 +49,54 @@ document.body.appendChild(
   }),
 );
 
-// --- Loop de animação (use setAnimationLoop, NÃO requestAnimationFrame) ---
-const clock = new THREE.Clock();
+// --- Comandos da demonstração (regime de tela) ---
+const relogio = new Relogio();
+let maquinaLenta = false;
 
-renderer.setAnimationLoop((_timestamp, frame) => {
-  const delta = clock.getDelta();
+const comandos: Record<string, () => void> = {
+  placa: () => xr.alternarPlaca(),
+  encaixar: () => xr.encaixarProximo(),
+  devolver: () => xr.devolverTodos(),
+  lenta: () => {
+    maquinaLenta = !maquinaLenta;
+    xr.painel.lenta = maquinaLenta;
+  },
+  modo: () => {
+    relogio.modo = relogio.modo === 'tempo' ? 'quadros' : 'tempo';
+    xr.painel.modo = relogio.modo;
+  },
+};
+const teclas: Record<string, string> = { p: 'placa', e: 'encaixar', d: 'devolver', l: 'lenta', q: 'modo' };
+
+document.querySelectorAll<HTMLButtonElement>('[data-comando]').forEach((botao) => {
+  botao.addEventListener('click', () => comandos[botao.dataset.comando!]?.());
+});
+window.addEventListener('keydown', (e) => comandos[teclas[e.key.toLowerCase()]]?.());
+
+function regimeAtual(): Regime {
+  const sessao = renderer.xr.getSession();
+  if (!sessao) return 'tela';
+  return sessao.environmentBlendMode === 'opaque' ? 'visor' : 'camera';
+}
+
+// --- Loop de animação (use setAnimationLoop, NÃO requestAnimationFrame) ---
+// O timestamp do quadro é a única fonte de tempo: a cena avança pelo que
+// passou no relógio, e não pelo número de quadros desenhados.
+renderer.setAnimationLoop((timestamp, frame) => {
+  const inicio = performance.now();
+  const delta = relogio.avancar(timestamp);
+
+  if (maquinaLenta) while (performance.now() - inicio < ATRASO_MAQUINA_LENTA_MS);
+
   xr.update(delta);
   controllers.update();
   if (frame) arHitTest.update(frame);
   renderer.render(xr.scene, xr.camera);
+
+  const fim = performance.now();
+  xr.painel.regime = regimeAtual();
+  // O atraso artificial entra no trabalho de propósito: é custo de quadro.
+  xr.painel.registrar(relogio.intervaloMs, fim - inicio, renderer.info.render, fim);
 });
 
 // --- Responsividade ---

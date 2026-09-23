@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>WebXR + Three.js + TypeScript</title>
+    <title>Quadro elétrico em trilho</title>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { height: 100%; overflow: hidden; background: #101015; }
@@ -21,13 +21,42 @@
         pointer-events: none;
         text-shadow: 0 1px 3px rgba(0,0,0,0.6);
       }
+      #comandos {
+        position: fixed;
+        left: 12px;
+        bottom: 80px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: system-ui, sans-serif;
+      }
+      #comandos button {
+        min-height: 40px;
+        padding: 8px 14px;
+        font: inherit;
+        font-size: 14px;
+        text-align: left;
+        color: #fff;
+        background: #1e2130;
+        border: 1px solid #4f7cff;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      #comandos kbd { font-family: ui-monospace, monospace; color: #8fb0ff; margin-right: 6px; }
     </style>
   </head>
   <body>
     <div id="app"></div>
     <div id="info">
-      Clique em <b>ENTER VR</b> ou <b>START AR</b>. No desktop, arraste para orbitar.<br />
+      Arraste para orbitar em volta da placa. <b>ENTER VR</b> e <b>START AR</b> abrem os outros regimes.<br />
       <a href="/dispositivos.html">Relatorio de capacidades deste aparelho</a>
+    </div>
+    <div id="comandos">
+      <button type="button" data-comando="placa"><kbd>P</kbd>Mover a placa</button>
+      <button type="button" data-comando="encaixar"><kbd>E</kbd>Encaixar o próximo módulo</button>
+      <button type="button" data-comando="devolver"><kbd>D</kbd>Devolver os módulos à bandeja</button>
+      <button type="button" data-comando="lenta"><kbd>L</kbd>Simular máquina lenta</button>
+      <button type="button" data-comando="modo"><kbd>Q</kbd>Avançar por tempo / por quadros</button>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

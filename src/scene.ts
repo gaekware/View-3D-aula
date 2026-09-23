@@ -1,30 +1,56 @@
 import * as THREE from 'three';
+import { contarInstancias, lugarNoTrilho, montarCena, type Modulo, type Montagem } from './cena/montagem';
+import { PainelCusto, vetorMm } from './cena/painelCusto';
+import { trocarDePai, type TrocaDePai } from './cena/reparentar';
+
+/** Quanto a placa anda na demonstração de parentesco, e a que velocidade. */
+const DESLOCAMENTO_PLACA = 0.1; // m
+const VELOCIDADE_PLACA = 0.05; // m/s: 2 s para ir, em qualquer máquina
+const VELOCIDADE_PECA = 0.15; // m/s
 
 /**
- * Encapsula a cena, a câmera e os objetos de exemplo.
+ * Encapsula a cena, a câmera e as ações da demonstração do Módulo 03.
  * `interactive` é a lista de objetos que os controllers podem apontar/pegar.
  */
 export class XRScene {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
-  readonly interactive: THREE.Object3D[] = [];
+  readonly montagem: Montagem;
+  readonly interactive: THREE.Object3D[];
+  readonly painel = new PainelCusto();
+  /** Centro da placa no mundo, para a órbita mirar. */
+  readonly alvo = new THREE.Vector3();
 
-  private cubes: THREE.Mesh[] = [];
+  private readonly xPlacaInicial: number;
+  private xPlacaAlvo: number;
+  private montados = 0;
 
   constructor() {
     this.scene.background = new THREE.Color(0x101015);
+    this.scene.name = 'cena';
 
-    this.camera = new THREE.PerspectiveCamera(
-      70,
-      window.innerWidth / window.innerHeight,
-      0.01,
-      100,
-    );
-    this.camera.position.set(0, 1.6, 3); // altura dos olhos (metros)
+    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 50);
+    this.camera.position.set(0.12, 1.34, 0.85);
 
     this.addLights();
-    this.addFloor();
-    this.addSampleObjects();
+    this.scene.add(new THREE.GridHelper(10, 20, 0x4f7cff, 0x2a2a35));
+
+    this.montagem = montarCena();
+    this.scene.add(this.montagem.bancada);
+    this.interactive = this.montagem.pegaveis;
+
+    const { placa } = this.montagem;
+    this.xPlacaInicial = placa.position.x;
+    this.xPlacaAlvo = placa.position.x;
+    this.scene.updateMatrixWorld(true);
+    this.alvo.setFromMatrixPosition(this.montagem.trilho.matrixWorld);
+
+    // O painel é instrumento, não peça: fica fora da árvore da bancada, e por
+    // isso fora da contagem do inventário.
+    this.painel.objeto.position.set(-0.42, 1.14, -0.2);
+    this.painel.objeto.rotation.y = 0.35;
+    this.scene.add(this.painel.objeto);
+    this.painel.instancias = contarInstancias(this.scene);
   }
 
   private addLights(): void {
@@ -37,37 +63,80 @@ export class XRScene {
     this.scene.add(dir);
   }
 
-  private addFloor(): void {
-    const grid = new THREE.GridHelper(10, 20, 0x4f7cff, 0x2a2a35);
-    this.scene.add(grid);
+  /** Demonstração 2: a placa anda, e o que está preso ao trilho vai junto. */
+  alternarPlaca(): void {
+    const { placa } = this.montagem;
+    const longe = Math.abs(this.xPlacaAlvo - this.xPlacaInicial) > 1e-6;
+    this.xPlacaAlvo = longe ? this.xPlacaInicial : this.xPlacaInicial - DESLOCAMENTO_PLACA;
+    placa.userData.emMovimento = true;
   }
 
-  private addSampleObjects(): void {
-    const geometry = new THREE.BoxGeometry(0.25, 0.25, 0.25);
-    const colors = [0x4f7cff, 0x22c55e, 0xf97316, 0xef4444, 0xa855f7];
+  /**
+   * Demonstração 3: o próximo módulo, na ordem da seção 6, troca a bandeja
+   * pelo trilho. A troca preserva a posição no mundo; só depois ele desliza
+   * até o seu lugar, já em coordenadas do trilho.
+   */
+  encaixarProximo(): TrocaDePai | null {
+    const modulo = this.montagem.modulos[this.montados];
+    if (!modulo) return null;
+    this.montados++;
+    const troca = trocarDePai(modulo.raiz, this.montagem.trilho);
+    modulo.raiz.userData.destino = lugarNoTrilho(modulo);
+    return this.registrarTroca(troca);
+  }
 
-    for (let i = 0; i < 5; i++) {
-      const material = new THREE.MeshStandardMaterial({
-        color: colors[i],
-        roughness: 0.4,
-        metalness: 0.1,
-      });
-      const cube = new THREE.Mesh(geometry, material);
-      cube.position.set(-1 + i * 0.5, 1.2, -1);
-      cube.userData.baseY = cube.position.y;
-      this.scene.add(cube);
-      this.cubes.push(cube);
-      this.interactive.push(cube);
+  /** O caminho inverso: todos os módulos voltam para a bandeja. */
+  devolverTodos(): TrocaDePai | null {
+    let ultima: TrocaDePai | null = null;
+    for (const modulo of this.montagem.modulos) {
+      if (modulo.raiz.parent === this.montagem.bandeja) continue;
+      ultima = trocarDePai(modulo.raiz, this.montagem.bandeja);
+      modulo.raiz.userData.destino = modulo.lugarNaBandeja.clone();
     }
+    this.montados = 0;
+    return ultima ? this.registrarTroca(ultima) : null;
   }
 
-  /** Animação simples: cubos flutuando e girando. */
+  private registrarTroca(troca: TrocaDePai): TrocaDePai {
+    this.painel.troca = troca;
+    console.log(
+      `[troca de pai] ${troca.objeto}: ${troca.de} -> ${troca.para}\n` +
+        `  mundo antes  ${vetorMm(troca.mundoAntes)}\n` +
+        `  mundo depois ${vetorMm(troca.mundoDepois)}\n` +
+        `  desvio ${(troca.desvio * 1000).toExponential(2)} mm`,
+    );
+    return troca;
+  }
+
+  /** Avança tudo o que se move por `delta` segundos. Nada aqui conta quadros. */
   update(delta: number): void {
-    const t = performance.now() / 1000;
-    this.cubes.forEach((cube, i) => {
-      cube.rotation.x += delta * 0.5;
-      cube.rotation.y += delta * 0.8;
-      cube.position.y = cube.userData.baseY + Math.sin(t * 2 + i) * 0.08;
-    });
+    const { placa } = this.montagem;
+    if (placa.userData.emMovimento) {
+      placa.position.x = aproximar(placa.position.x, this.xPlacaAlvo, VELOCIDADE_PLACA * delta);
+      if (placa.position.x === this.xPlacaAlvo) placa.userData.emMovimento = false;
+    }
+
+    for (const modulo of this.montagem.modulos) deslizar(modulo, VELOCIDADE_PECA * delta);
   }
 }
+
+function aproximar(atual: number, alvo: number, passo: number): number {
+  const falta = alvo - atual;
+  return Math.abs(falta) <= passo ? alvo : atual + Math.sign(falta) * passo;
+}
+
+/** Leva o módulo até `userData.destino`, nas coordenadas do pai atual. */
+function deslizar(modulo: Modulo, passo: number): void {
+  const destino = modulo.raiz.userData.destino as THREE.Vector3 | undefined;
+  if (!destino) return;
+  const posicao = modulo.raiz.position;
+  const falta = posicao.distanceTo(destino);
+  if (falta <= passo) {
+    posicao.copy(destino);
+    delete modulo.raiz.userData.destino;
+  } else {
+    posicao.addScaledVector(direcao.subVectors(destino, posicao), passo / falta);
+  }
+}
+
+const direcao = new THREE.Vector3();

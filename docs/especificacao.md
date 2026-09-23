@@ -125,6 +125,20 @@ consegue mirar na tela do celular, e é justamente esse passo que a tarefa cobra
 Consequência a registrar: no visor a pessoa precisa de 0,6 m livres à frente e
 alcance de braço até 0,8 m, e nada mais. A cena não exige espaço para caminhar.
 
+**Medidas acrescentadas no Módulo 03.** Montar a cena como árvore obrigou a dar
+tamanho a peças que a tabela acima não media. Os valores abaixo são propostos a
+partir do que já estava fixado e estão em `src/cena/medidas.ts`, que é o único
+lugar do código onde se escreve tamanho:
+
+| Elemento | Medida | De onde saiu |
+| --- | --- | --- |
+| Trilho DIN, profundidade do perfil | 7,5 mm | perfil padrão 35 × 7,5 |
+| Recuo da marca de origem | 10 mm da extremidade esquerda | as 12 posições (210 mm) e os 6 bornes (36 mm) cabem nos 280 mm úteis |
+| Barramento pente | 140 × 10 × 5 mm | 8 posições × 17,5 mm |
+| Espelho frontal | 280 × 230 × 3 mm | cobre o trilho e cabe na placa de 300 × 250 |
+| Aba do clipe de mola | 10 mm abaixo do corpo | tem de aparecer na vista inferior |
+| Bandeja de peças | 360 × 260 × 12 mm | os 10 módulos em fila, com 12 mm entre eles |
+
 ## 5. As ações do usuário
 
 | Ação | O que a pessoa faz | O que o sistema faz | Se não puder |
@@ -261,6 +275,18 @@ orientação e quem errou a ordem precisam saber coisas diferentes.
 | O que a cena faz de diferente | a bandeja de peças flutua ao lado da placa, sempre visível | a bandeja fica a 0,6 m à direita, dentro do alcance do braço | não há bandeja: as peças saem de um ponto fixo na borda detectada da mesa |
 | O que não existe neste regime | não existe abaixar a cabeça: a vista inferior é um comando, e é a diferença que o visor apaga | não existe o comando de vista inferior, e não existe zoom | não existe alcançar por trás da placa (a mesa limita o giro), não existe oclusão pela mão, e sem ancoragem não há cena |
 
+**Espaço de referência, rastreio e registro.** Acrescentado no Módulo 03 porque
+a tabela acima descreve o que a pessoa faz, mas não declara o que o ambiente
+pede ao aparelho:
+
+| | Na tela | No visor | Pela câmera |
+| --- | --- | --- | --- |
+| O que faz com o mundo de quem observa | mostra a cena por uma janela, sem tocar no mundo | substitui o mundo por inteiro | mantém o mundo e deposita a cena sobre ele |
+| Espaço de referência pretendido | nenhum espaço XR: câmera virtual em órbita, com o chão da cena em y = 0 | `local-floor`: a origem fica no chão real, então o tampo modelado a 0,9 m fica a 0,9 m do chão de verdade | `local`, com a cena posta no ponto de *hit-test* sobre a mesa |
+| O que se rastreia | nada; o mouse move a câmera | cabeça e dois controles, com posição (seis graus) | o celular, com posição, e os planos da mesa |
+| Contra o que a cena se registra | a própria janela | o chão do espaço físico | o tampo da mesa real, por âncora |
+| Estado no Módulo 03 | roda | promessa, a provar no bloco 5 | promessa, a provar no bloco 6 |
+
 O regime de tela é o caso base. Ele funciona em qualquer máquina do laboratório,
 sem equipamento nenhum, e é o que garante que o trabalho avance nas semanas em
 que o visor estiver com outro grupo. Toda regra das seções 5 a 8 é definida
@@ -321,6 +347,40 @@ exatamente o que a coluna "Origem" da seção 3 evita.
 
 O item 5 é o último porque muda a tarefa, e não o desenho. Os quatro primeiros
 mudam o que se vê; esse muda o que se faz.
+
+**Teto do custo do quadro.** Declarado no Módulo 03, antes de haver conteúdo
+pesado, em `src/cena/orcamento.ts`, e exibido dentro da cena pelo painel de custo:
+
+| Regime | Teto entre quadros | De onde sai |
+| --- | --- | --- |
+| Tela | 16,7 ms | 60 quadros por segundo |
+| Visor | 13,9 ms | 72 quadros por segundo |
+| Câmera | 16,7 ms | provisório: esta seção não fixava meta própria para a câmera |
+| Qualquer um | piso de 22,2 ms | nunca abaixo de 45 quadros por segundo |
+
+O painel mostra duas medidas, e elas não dizem a mesma coisa. O **intervalo** é o
+tempo entre um quadro e o seguinte: é o que a pessoa sente, mas fica preso à taxa
+do monitor. O **trabalho** é o tempo de CPU gasto em atualizar a cena e mandar
+desenhar: é a folga que de fato sobra dentro do teto. O trabalho não inclui o
+tempo da placa de vídeo.
+
+**Medido no Módulo 03**, com a cena em geometria crua (as 32 instâncias da seção 3):
+
+| Item | Valor |
+| --- | --- |
+| Máquina | notebook Acer Nitro ANV15-51, Intel Core i5-13420H, 24 GB |
+| Placa de vídeo usada pelo navegador | Intel UHD Graphics integrada (ANGLE, Direct3D 11) — a condição mais próxima da do laboratório |
+| Navegador e janela | Chromium 153, janela de 1280 × 800, monitor de 144 Hz |
+| Intervalo entre quadros | 6,9 ms (144 quadros por segundo, preso ao monitor); pior quadro na janela de 60: de 7,2 a 7,7 ms |
+| Trabalho de CPU por quadro | de 0,9 a 1,4 ms |
+| Triângulos | 826, contra o teto de 150.000 |
+| Chamadas de desenho | 79 |
+| Com a máquina lenta simulada (35 ms de atraso por quadro) | intervalo de 36,6 ms, pior de 41,9 ms, 27 quadros por segundo; o painel fica vermelho |
+
+As 79 chamadas são o número a vigiar. Hoje cada malha tem material próprio, para
+o realce de mira acender só a peça mirada. É a "repetição cara" descrita acima, e
+a troca por instâncias ainda não foi feita. A medição na máquina do laboratório
+ainda não foi feita.
 
 ## 11. Erros, limites e degradação
 
@@ -450,6 +510,7 @@ Cada linha diz o que estará **funcionando** ao fim do bloco.
 | Bloco | O que roda ao fim dele |
 | --- | --- |
 | 1 — entregue | A sonda de capacidades e o relatório que se lê no próprio aparelho: o ambiente já sabe dizer em que regimes aquele aparelho entra e o que ele concedeu. |
+| Módulo 03 — entregue | As 32 instâncias da seção 3 em geometria crua e escala em metros, montadas como árvore; a troca de pai que preserva a posição no mundo, conferida em números (`npm run conferir`); o laço por tempo transcorrido e o painel de custo do quadro dentro da cena. Não é o bloco 2 como escrito: ver "Decisões que mudaram" na seção 14. |
 | 2 | Placa, trilho e um disjuntor na tela, com órbita do mouse. Nada de interação; o que se testa é o orçamento e a escala em metros. |
 | 3 | Apanhar, girar e encaixar um módulo, com o passo de 17,5 mm e as três recusas da seção 8 já distintas. |
 | 4 | Os dez módulos nas doze posições, as sete condições de sucesso da seção 6, e o retorno completo. A tarefa fecha na tela, do início ao fim. |
@@ -482,6 +543,32 @@ concentrado no bloco 7; o que está lá é medição e ajuste do que já funcion
 | Se o giro da peça na tela usa tecla ou dois dedos | testando com quem nunca viu a cena | bloco 3 |
 | Se a etiqueta de recusa fica presa ao trilho ou à peça | testando as duas dentro do visor: a presa ao trilho pode ficar fora do campo de visão | bloco 5 |
 | Se os bornes entram nesta versão ou saem do escopo | depende da medição de orçamento do bloco 2 | bloco 4 |
+| Meta de quadros própria do regime de câmera | medindo no celular, no bloco 6; até lá o teto é o da tela | bloco 6 |
+
+### Decisões que mudaram desde o Módulo 01
+
+| Decisão | Antes | Agora | Motivo | Seção |
+| --- | --- | --- | --- | --- |
+| Folga ao longo do trilho | 15 mm | sem limite | acima de meio passo (8,75 mm) a zona de uma posição invade a da vizinha, e o número fingia recusar o que nunca recusava | 7 |
+| Folga perpendicular ao trilho | 20 mm | 10 mm | passou a ser ela quem recusa; 20 mm num módulo de 68 mm de profundidade era folgado demais | 7 |
+| Materiais contados | 4 | 6 com textura | a lista da seção 12 tem seis entradas; 4 não fechava | 10 |
+| Teto de textura | 4 mapas | 12 mapas em 6 conjuntos, 1024 × 1024 por mapa | o número contava materiais e escrevia mapas; um material PBR já traz três mapas | 10 |
+| Soma de triângulos | "perto de 30 mil" | 24.442 | a soma foi refeita peça por peça | 12 |
+| Bancada de apoio | teto de 4.000 triângulos, modelo a escolher | "Wooden Table 01" do Poly Haven, 2.150 medidos | modelo escolhido e contado | 10, 12 |
+| Ordem de degradação | a bancada saía no item 4 | a bancada não sai; entrou a redução das texturas da bancada e do fundo para 512 × 512 como item 2 | *a registrar por quem decidiu (commit 3af17de)* | 10 |
+| Geometria dos módulos neste módulo | modelos importados a partir do bloco 2 | geometria crua por código em todos os objetos | o enunciado do Módulo 03 pede formas primitivas, sem importar nada, para que a estrutura não fique escondida atrás de peças bonitas | 3, 13 |
+| Medição de orçamento com o modelo importado | no bloco 2, com um módulo | adiada para o módulo de ativos externos | não há modelo importado na cena ainda; o risco da tabela acima continua aberto | 13, 14 |
+| Medidas de pente, espelho, clipe, bandeja e perfil do trilho | ausentes | fixadas | a árvore precisa de tamanho para todo objeto | 4 |
+| Declaração dos três regimes | só o comportamento de cada regime | também o espaço de referência, o que se rastreia e contra o que se registra | o passo 3 do Módulo 01 pede os três itens por regime, e a seção 9 não os tinha | 9 |
+| Teto do custo do quadro | só em quadros por segundo | também em milissegundos por regime, exibido na cena | o teto tem de existir no código antes do conteúdo pesado | 10 |
+
+### Tentado e abandonado
+
+| O que foi tentado | Por que saiu |
+| --- | --- |
+| Avançar a cena com `THREE.Clock` (código inicial) | está obsoleto desde a r183 e mede com um relógio próprio, que não é o do quadro; hoje o avanço sai do `timestamp` do `setAnimationLoop`, que no visor é o do quadro XR |
+| Apanhar e soltar com `controller.attach` / `scene.attach` direto | a conta ficava escondida e a posição antes e depois não era conferida; hoje as duas passam por `trocarDePai`, que registra os números e recusa ciclo e escala nula |
+| Cena de exemplo com cinco cubos com coordenadas absolutas | não tinha tarefa nem os objetos do inventário; foi substituída pela árvore da seção 3 |
 
 ### Declaração de uso de ferramentas de inteligência artificial
 

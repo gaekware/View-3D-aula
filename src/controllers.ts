@@ -1,11 +1,15 @@
 import * as THREE from 'three';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+import { trocarDePai } from './cena/reparentar';
 
 /**
  * Configura os dois controllers XR:
  *  - modelo 3D do controle
  *  - um "raio" de apontamento
  *  - pegar/soltar objetos com o gatilho (selectstart/selectend)
+ *
+ * Apanhar e soltar são trocas de pai: a peça vira filha do controle e, ao
+ * soltar, filha da cena, sem perder a posição no mundo em nenhuma das duas.
  */
 export function setupControllers(
   renderer: THREE.WebGLRenderer,
@@ -47,15 +51,25 @@ export function setupControllers(
     tempMatrix.identity().extractRotation(controller.matrixWorld);
     raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
     raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
-    const hits = raycaster.intersectObjects(interactive, false);
+    // Recursivo: as peças são compostos, e o raio acerta uma parte (corpo,
+    // alavanca, etiqueta), não a raiz.
+    const hits = raycaster.intersectObjects(interactive, true);
     return hits.length > 0 ? hits[0] : null;
+  }
+
+  /** Sobe da parte atingida até a peça inteira que se apanha. */
+  function pecaDe(parte: THREE.Object3D): THREE.Object3D {
+    let atual: THREE.Object3D = parte;
+    while (!interactive.includes(atual) && atual.parent) atual = atual.parent;
+    return atual;
   }
 
   function onSelectStart(controller: THREE.XRTargetRaySpace): void {
     const hit = intersect(controller);
     if (hit) {
-      const obj = hit.object;
-      controller.attach(obj); // "gruda" o objeto na mão
+      const obj = pecaDe(hit.object);
+      delete obj.userData.destino; // interrompe um deslizamento em curso
+      trocarDePai(obj, controller); // "gruda" o objeto na mão
       selected.set(controller, obj);
     }
   }
@@ -63,7 +77,7 @@ export function setupControllers(
   function onSelectEnd(controller: THREE.XRTargetRaySpace): void {
     const obj = selected.get(controller);
     if (obj) {
-      scene.attach(obj); // solta de volta na cena
+      trocarDePai(obj, scene); // solta de volta na cena; o encaixe vem no bloco 3
       selected.delete(controller);
     }
   }

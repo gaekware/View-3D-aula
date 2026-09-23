@@ -20,8 +20,51 @@ npm run dev
 ```
 
 O Vite sobe em HTTPS (certificado autoassinado), porque fora de contexto seguro a
-API WebXR simplesmente não existe. Detalhes de rede, acesso pelo visor e conferência
-de build estão em [`src/bancada/README.md`](src/bancada/README.md).
+API WebXR simplesmente não existe. O navegador avisa que a conexão não é confiável
+na primeira visita: aceite para continuar. Se a porta 5173 estiver ocupada, o Vite
+usa a seguinte e imprime o endereço certo no terminal. Detalhes de rede, acesso
+pelo visor e conferência de build estão em
+[`src/bancada/README.md`](src/bancada/README.md).
+
+Duas páginas:
+
+- `/` — a bancada, com a cena desenhada (regime de tela; **ENTER VR** e
+  **START AR** abrem os outros dois quando o aparelho os sustenta).
+- `/dispositivos.html` — a sonda de capacidades: o que este aparelho oferece,
+  lido no próprio aparelho.
+
+### A demonstração do Módulo 03
+
+No regime de tela, arrastando com o mouse para orbitar em volta da placa:
+
+| Passo | Como | O que conferir |
+| --- | --- | --- |
+| 1. A cena abre com os objetos prometidos | abrir `/` | placa, trilho, 10 módulos com etiqueta, pente, 6 bornes, espelho, bandeja e bancada; o painel diz `instâncias 32` |
+| 2. Um objeto se move junto com outro porque está preso a ele | `E` duas ou três vezes, depois `P` | os módulos encaixados andam com a placa; os que estão na bandeja ficam parados |
+| 3. Um objeto troca de pai e continua onde estava no mundo | `E` | o painel e o console mostram a posição no mundo antes e depois, e `\|Δ\|` de 0,0000 mm |
+| 4. O custo do quadro está visível dentro da cena | o painel à esquerda da placa | intervalo, pior quadro, trabalho de CPU, triângulos, contra o teto |
+
+`L` simula uma máquina lenta e `Q` troca o avanço por tempo pelo avanço por
+quadros, que é a alternativa descartada: com as duas ligadas, a placa passa a
+levar outro tempo para andar. `D` devolve todos os módulos à bandeja.
+
+### Conferir sem navegador
+
+```bash
+npm run typecheck   # tipos
+npm run conferir    # troca de pai (8 casos, incluindo os de fronteira) e relógio
+npm run build       # as duas páginas
+```
+
+## Aparelhos testados
+
+| Aparelho | Regime que abriu | O que não abriu |
+| --- | --- | --- |
+| Notebook Acer Nitro ANV15-51 (i5-13420H, Intel UHD integrada), Windows 11, Chromium 153 | tela (`/` e `/dispositivos.html`, classe `somente-janela`) | visor e câmera: `isSessionSupported` devolveu `false` para `immersive-vr` e `immersive-ar`, e o botão mostra `VR NOT SUPPORTED` |
+
+Cada integrante acrescenta aqui os aparelhos em que abriu o ambiente,
+incluindo o que não abriu. Uma linha só entra depois que alguém abriu o
+ambiente naquele aparelho.
 
 ## Créditos e licenças dos ativos
 
