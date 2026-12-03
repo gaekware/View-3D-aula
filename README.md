@@ -22,37 +22,50 @@ npm run dev
 O Vite sobe em HTTPS (certificado autoassinado), porque fora de contexto seguro a
 API WebXR simplesmente não existe. O navegador avisa que a conexão não é confiável
 na primeira visita: aceite para continuar. Se a porta 5173 estiver ocupada, o Vite
-usa a seguinte e imprime o endereço certo no terminal. Detalhes de rede, acesso
-pelo visor e conferência de build estão em
+usa a seguinte e imprime o endereço certo no terminal. Para abrir no visor ou no
+celular, use o endereço `Network` que o terminal imprime, na mesma rede Wi-Fi.
+Detalhes de rede e de acesso pelo visor estão em
 [`src/bancada/README.md`](src/bancada/README.md).
 
 Duas páginas:
 
-- `/` — a bancada, com a cena desenhada (regime de tela; **ENTER VR** e
-  **START AR** abrem os outros dois quando o aparelho os sustenta).
+- `/` — a cena e a tarefa (regime de tela; **ENTER VR** e **START AR** abrem os
+  outros dois quando o aparelho os sustenta, e dizem por que quando não).
 - `/dispositivos.html` — a sonda de capacidades: o que este aparelho oferece,
   lido no próprio aparelho.
 
-### A demonstração do Módulo 03
+### A tarefa, no regime de tela
 
-No regime de tela, arrastando com o mouse para orbitar em volta da placa:
+| O que fazer | Como |
+| --- | --- |
+| Apanhar e levar uma peça | arrastar com o botão esquerdo, da bandeja até o trilho |
+| Girar a peça na mão | `R` (90°), ou roda do mouse / dois dedos no trackpad (15°) |
+| Ver o clipe por baixo | `V` liga e desliga a vista inferior |
+| Deslizar um módulo encaixado | arrastar ao longo do trilho; ele esbarra no vizinho |
+| Retirar um módulo | arrastar para longe do trilho (mais de 25 mm) |
+| Acionar uma alavanca | clicar na alavanca de um módulo montado |
+| Orbitar | arrastar o fundo, fora das peças |
 
-| Passo | Como | O que conferir |
-| --- | --- | --- |
-| 1. A cena abre com os objetos prometidos | abrir `/` | placa, trilho, 10 módulos com etiqueta, pente, 6 bornes, espelho, bandeja e bancada; o painel diz `instâncias 32` |
-| 2. Um objeto se move junto com outro porque está preso a ele | `E` duas ou três vezes, depois `P` | os módulos encaixados andam com a placa; os que estão na bandeja ficam parados |
-| 3. Um objeto troca de pai e continua onde estava no mundo | `E` | o painel e o console mostram a posição no mundo antes e depois, e `\|Δ\|` de 0,0000 mm |
-| 4. O custo do quadro está visível dentro da cena | o painel à esquerda da placa | intervalo, pior quadro, trabalho de CPU, triângulos, contra o teto |
+Quatro módulos estão de cabeça para baixo na bandeja (clipe laranja em cima):
+solte um assim no trilho para ver a recusa de orientação, e gire com `R` duas
+vezes para encaixar. O relatório à direita da placa lista as sete condições da
+seção 6; o painel à esquerda mostra o custo do quadro.
 
-`L` simula uma máquina lenta e `Q` troca o avanço por tempo pelo avanço por
-quadros, que é a alternativa descartada: com as duas ligadas, a placa passa a
-levar outro tempo para andar. `D` devolve todos os módulos à bandeja.
+| Tecla | Para conferir |
+| --- | --- |
+| `E` | encaixa a próxima peça na ordem certa (atalho de demonstração; não conta no teste) |
+| `D` | devolve tudo à bandeja e zera a tarefa |
+| `T` | folga perpendicular em teste: 6 / 10 / 16 mm ([protocolo](docs/testes-tolerancia.md)) |
+| `X` | copia os registros do teste de tolerância em CSV |
+| `G` | percorre os níveis 0 a 5 da ordem de degradação (o automático sobe sozinho até o 4) |
+| `L` / `Q` | máquina lenta simulada / avanço por quadros (demonstração do Módulo 03) |
+| `P` | move a placa: o que está encaixado vai junto (demonstração do Módulo 03) |
 
 ### Conferir sem navegador
 
 ```bash
 npm run typecheck   # tipos
-npm run conferir    # troca de pai (8 casos, incluindo os de fronteira) e relógio
+npm run conferir    # troca de pai, relógio, regras de encaixe e as sete condições
 npm run build       # as duas páginas
 ```
 
@@ -60,7 +73,7 @@ npm run build       # as duas páginas
 
 | Aparelho | Regime que abriu | O que não abriu |
 | --- | --- | --- |
-| Notebook Acer Nitro ANV15-51 (i5-13420H, Intel UHD integrada), Windows 11, Chromium 153 | tela (`/` e `/dispositivos.html`, classe `somente-janela`) | visor e câmera: `isSessionSupported` devolveu `false` para `immersive-vr` e `immersive-ar`, e o botão mostra `VR NOT SUPPORTED` |
+| Notebook Acer Nitro ANV15-51 (i5-13420H, Intel UHD integrada), Windows 11, Chromium 153 e 158 | tela (`/` e `/dispositivos.html`, classe `somente-janela`); tarefa completa no Módulo 04 | visor e câmera: `isSessionSupported` devolveu `false` para `immersive-vr` e `immersive-ar`, e os botões mostram `VR NOT SUPPORTED` e `CÂMERA INDISPONÍVEL` |
 
 Cada integrante acrescenta aqui os aparelhos em que abriu o ambiente,
 incluindo o que não abriu. Uma linha só entra depois que alguém abriu o
@@ -68,64 +81,46 @@ ambiente naquele aparelho.
 
 ## Créditos e licenças dos ativos
 
-Esta seção é a atribuição escrita que a seção 12 da especificação exige. A regra
-de aceitação do projeto é simples: só entra no repositório ativo cuja licença
-permita redistribuição, e ativo cuja licença exija atribuição só é usado com a
-atribuição publicada aqui.
+A regra de aceitação do projeto é simples: só entra no repositório ativo cuja
+licença permita redistribuição, e ativo cuja licença exija atribuição só é usado
+com a atribuição publicada aqui.
 
-### Ativos sob CC BY 4.0 — atribuição obrigatória
+### Ativos no repositório
 
-Os dois modelos abaixo estão sob **CC BY 4.0**, que autoriza usar, modificar e
-redistribuir a obra, inclusive comercialmente, **sob a condição** de creditar o
-autor, apontar a origem, nomear a licença e sinalizar as alterações feitas. Sem
-esses quatro elementos escritos, o uso fica irregular — por isso eles não são
-opcionais e não saem daqui.
+Os dois arquivos de terceiros que a cena carrega estão em **CC0 1.0** (domínio
+público), que **dispensa** atribuição. O grupo credita mesmo assim, por costume
+da área e para deixar a procedência rastreável. A diferença é real: crédito de
+CC0 é **escolha do grupo**, e retirá-lo não tornaria o uso irregular.
 
-**1. Disjuntor unipolar da cena**
+- **Bancada de apoio** — *Wooden Table 01*, Poly Haven,
+  <https://polyhaven.com/a/WoodenTable_01> — CC0 1.0,
+  <https://creativecommons.org/publicdomain/zero/1.0/>. Em
+  `public/modelos/bancada/`. Alteração: escala não uniforme para a medida da
+  seção 4 (tampo de 1,2 × 0,6 m a 0,9 m).
+- **Iluminação de ambiente** — *Studio Small 09*, Poly Haven,
+  <https://polyhaven.com/a/studio_small_09> — CC0 1.0. Em `public/ambiente/`,
+  versão de 1k.
 
-- **Título:** *Miniature Circuit Breaker*
-- **Autor:** GeniusPilot2016
-- **Origem:** <https://sketchfab.com/3d-models/miniature-circuit-breaker-495b1a72038846b99286f7b96a157c1d>
-- **Licença:** Creative Commons Atribuição 4.0 Internacional (CC BY 4.0) —
-  <https://creativecommons.org/licenses/by/4.0/>
-- **Alterações:** sim. O autor declara que os terminais de conexão e as faces
-  laterais não foram modelados; como o barramento pente da cena precisa assentar
-  exatamente sobre os bornes superiores, o grupo acrescenta esses bornes por
-  código — dois prismas de 5 × 4 mm por módulo — ao modelo importado.
+Todo o resto é do grupo e construído por código: módulos, trilho, placa, pente,
+bornes, espelho e bandeja (`src/cena/modelos.ts`), as texturas de metal
+escovado, chapa pintada e plástico, o atlas de etiquetas (`src/cena/texturas.ts`)
+e o clique de encaixe (`src/cena/som.ts`).
 
-**2. Corpo dos dois módulos largos (disjuntor geral e dispositivo diferencial)**
+### Avaliados e não usados (CC BY 4.0)
 
-- **Título:** *Molded Case Circuit Breaker*
-- **Autor:** GeniusPilot2016
-- **Origem:** <https://sketchfab.com/3d-models/molded-case-circuit-breaker-0fad56b7b6e747f38338b5988e3863c0>
-- **Licença:** Creative Commons Atribuição 4.0 Internacional (CC BY 4.0) —
-  <https://creativecommons.org/licenses/by/4.0/>
-- **Alterações:** sim, quando usado. O modelo é de um disjuntor de caixa moldada
-  e serve à cena pela proporção, não pela fidelidade; recebe o mesmo acréscimo de
-  bornes por código. Se na montagem ele destoar, o plano B da seção 12 substitui
-  as duas peças largas por geometria construída a partir das medidas da seção 4 —
-  e então esta entrada sai daqui.
+Os dois modelos abaixo foram escolhidos no Módulo 01 e substituídos por modelagem
+própria no Módulo 04 (seções 3 e 12 da especificação). **Nenhum arquivo deles
+está no repositório**, então a CC BY 4.0 não impõe obrigação aqui; a atribuição
+fica como registro do que foi avaliado. Se algum deles voltar a ser usado, os
+quatro elementos abaixo voltam a ser obrigatórios, mais a indicação das
+alterações.
 
-### Ativos sob CC0 — crédito por cortesia
-
-Os ativos a seguir estão em **CC0 1.0** (domínio público), que **dispensa**
-atribuição. O grupo credita mesmo assim, por costume da área e para deixar a
-procedência de cada peça rastreável. Registre-se a diferença, porque ela é real:
-o bloco anterior cumpre uma **obrigação de licença**; este é uma **escolha do
-grupo**, e retirá-lo não tornaria o uso irregular.
-
-- **Bancada de apoio** — modelo de mesa do acervo Poly Haven, categoria *table*:
-  <https://polyhaven.com/models?c=table> — CC0 1.0,
-  <https://creativecommons.org/publicdomain/zero/1.0/>
-- **Iluminação de ambiente (`.hdr`)** — Poly Haven: <https://polyhaven.com/hdris>
-  — CC0 1.0
-- **Material de metal escovado (trilho) e material de plástico fosco (módulos)** —
-  ambientCG: <https://ambientcg.com> — CC0 1.0
-- **Som de clique de encaixe** — Freesound, com o filtro de licença em CC0:
-  <https://freesound.org> — CC0 1.0
-
-O atlas de etiquetas de circuito é construído pelo grupo e não depende de
-atribuição de terceiros.
+- *Miniature Circuit Breaker*, de GeniusPilot2016 —
+  <https://sketchfab.com/3d-models/miniature-circuit-breaker-495b1a72038846b99286f7b96a157c1d>
+  — CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>
+- *Molded Case Circuit Breaker*, de GeniusPilot2016 —
+  <https://sketchfab.com/3d-models/molded-case-circuit-breaker-0fad56b7b6e747f38338b5988e3863c0>
+  — CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>
 
 ### Por que o GrabCAD ficou de fora
 

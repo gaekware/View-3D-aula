@@ -75,9 +75,9 @@ câmera e nunca mostraria a face de baixo.
 | --- | --- | --- | --- | --- |
 | Placa de fundo | 1 | construída por código | não | 300 × 250 × 15 mm, apoio de tudo |
 | Trilho DIN 35 mm | 1 | construída por código | não | 280 mm úteis, marca de origem à esquerda |
-| Disjuntor unipolar | 8 | modelo importado, com bornes superiores por código | sim, apanhado pela pessoa | mesma malha nos oito; muda a etiqueta |
-| Disjuntor geral bipolar | 1 | modelo importado | sim | 2 passos de largura |
-| Dispositivo diferencial (DR) | 1 | modelo importado | sim | 2 passos de largura |
+| Disjuntor unipolar | 8 | construída por código (perfil DIN extrudado) | sim, apanhado pela pessoa | mesma malha nos oito; muda a etiqueta |
+| Disjuntor geral bipolar | 1 | construída por código (mesmo perfil, 2 passos) | sim | 2 passos de largura |
+| Dispositivo diferencial (DR) | 1 | construída por código (mesmo perfil, com botão de teste) | sim | 2 passos de largura |
 | Borne de terminal | 6 | construída por código | sim | 6 mm cada, encaixe simplificado |
 | Barramento pente | 1 | construída por código | sim | atravessa as 8 posições dos unipolares de uma vez |
 | Espelho frontal | 1 | construída por código | sim | último encaixe da montagem |
@@ -87,10 +87,13 @@ câmera e nunca mostraria a face de baixo.
 
 **Total de instâncias: 32, em 12 posições de trilho. Malhas distintas: 11.**
 
-Quatro tipos vêm importados e sete são construídos por código. A divisão é
-proposital: o corpo dos módulos tem chanfros, gravações e alavanca, que não
-compensa modelar por código; o trilho, a placa, o pente e os bornes são prismas e
-extrusões, que não compensa importar.
+Um tipo vem importado (a bancada) e dez são construídos por código. Até o
+Módulo 03 a divisão era outra — quatro importados, com os corpos dos módulos
+vindos do Sketchfab —, e mudou no Módulo 04: os dois modelos do Sketchfab exigem
+conta para baixar, o corpo largo era um disjuntor de caixa moldada e não um DR
+(o risco que a seção 14 já registrava), e o perfil lateral de um módulo DIN é um
+polígono de onze vértices que se extruda em poucas linhas. O plano B da seção 12
+foi executado, e estendido aos unipolares. Ver "Decisões que mudaram", seção 14.
 
 Os bornes superiores que a seção 12 acrescenta por código — dois prismas de
 5 × 4 mm em cada um dos dez módulos — entram no composto do próprio módulo, e não
@@ -241,7 +244,15 @@ A folga de orientação é a única que existe para recusar, e não para aceitar
 recusa correspondente é a mensagem mais frequente da cena.
 
 **O que será testado antes de fixar.** Os três valores de folga perpendicular
-descritos acima, com registro em `docs/testes-tolerancia.md`.
+descritos acima, com registro em [`docs/testes-tolerancia.md`](testes-tolerancia.md).
+
+**Como o ambiente apoia o teste (Módulo 04).** A tecla `T` alterna a folga
+perpendicular entre 6, 10 e 16 mm, e o valor em uso aparece no relatório da
+tarefa. Cada soltura a até 60 mm do trilho conta como tentativa; quando a pessoa
+encaixa o quarto módulo, o ambiente grava folga, tentativas e tempo no
+armazenamento do navegador, e a tecla `X` copia os registros em CSV. Os
+encaixes feitos pelo atalho `E` não contam. O protocolo e a tabela a preencher
+estão no arquivo de testes; **o teste com as cinco pessoas ainda não foi feito.**
 
 ## 8. Retorno ao usuário
 
@@ -260,6 +271,14 @@ Nenhum destes retornos é texto flutuando na tela. As etiquetas de recusa são
 objetos de 40 mm de largura presos ao trilho ou à peça, lidos de perto, com no
 máximo cinco palavras — dentro do visor, um painel de texto a distância
 indefinida é a pior opção disponível, e na câmera do celular ele cobre a mesa.
+
+**Duas adaptações feitas na implementação (Módulo 04).** "A peça volta para a
+mão" virou: a peça recusada fica solta onde foi largada, afastada 30 mm da
+placa, pronta para ser apanhada de novo — com mouse ou gatilho, manter a peça
+presa depois de a pessoa soltar o botão seria pior do que deixá-la ali. E, só no
+regime de tela, a etiqueta de recusa é desenhada 2,5 vezes maior: a 0,6 m, os
+40 mm da tabela ocupam uns 45 pixels, ilegíveis com cinco palavras. No visor e
+na câmera ela tem os 40 mm especificados.
 
 As três recusas têm mensagens diferentes de propósito. Um ambiente que responde
 "não" às três é tecnicamente correto e didaticamente mudo: quem errou a
@@ -286,6 +305,7 @@ pede ao aparelho:
 | O que se rastreia | nada; o mouse move a câmera | cabeça e dois controles, com posição (seis graus) | o celular, com posição, e os planos da mesa |
 | Contra o que a cena se registra | a própria janela | o chão do espaço físico | o tampo da mesa real, por âncora |
 | Estado no Módulo 03 | roda | promessa, a provar no bloco 5 | promessa, a provar no bloco 6 |
+| Estado no Módulo 04 | roda, tarefa completa, conferida no navegador | implementado (`src/controllers.ts`); **não aberto em visor** | implementado (`src/ar.ts`); **não aberto em celular** |
 
 O regime de tela é o caso base. Ele funciona em qualquer máquina do laboratório,
 sem equipamento nenhum, e é o que garante que o trabalho avance nas semanas em
@@ -314,7 +334,7 @@ negociável para baixo.
 | Bipolar e DR, cada | 5 mil triângulos |
 | Placa, trilho, pente, bornes, espelho | 1 mil triângulos cada |
 | Etiqueta, bandeja, bornes superiores | 200 triângulos cada |
-| Bancada de apoio | 2.150 triângulos (modelo "Wooden Table 01", medido) |
+| Bancada de apoio | 2.150 triângulos (teto declarado; o modelo "Wooden Table 01" mede 952) |
 | Texturas | 1024 × 1024 por mapa; até 6 conjuntos de textura, somando no máximo 12 mapas, mais o HDRI de ambiente |
 
 **Por que o teto de textura mudou.** Ele dizia "no máximo 4 mapas distintos", e
@@ -338,15 +358,25 @@ exatamente o que a coluna "Origem" da seção 3 evita.
 1. Sombras dinâmicas saem; fica só a sombra de contato sob a peça na mão (maior alívio de preenchimento e shading).
 2. Resolução dos mapas de textura da bancada e fundo cai para 512 × 512.
 3. As etiquetas viram um plano único com atlas, em vez de dez planos.
-4. Os disjuntores importados são desligados e no lugar deles entram prismas
-   construídos por código, com as medidas da seção 4 — o ganho maior nem é de
-   triângulos (visto que 24,5k está bem longe do teto de 150k), mas sim a remoção das
-   texturas embutidas dos modelos importados.
+4. Os módulos detalhados (perfil DIN com nariz, botão de teste do DR,
+   parafusos dos bornes) viram prismas simples com as medidas da seção 4. Até o
+   Módulo 03 este item desligava os modelos importados; com os módulos já
+   construídos por código, o degrau passou a ser do perfil detalhado para o
+   prisma.
 5. Por último, e só por último, o trilho vai de dez módulos para seis: geral, DR
    e quatro unipolares, em oito posições.
 
 O item 5 é o último porque muda a tarefa, e não o desenho. Os quatro primeiros
 mudam o que se vê; esse muda o que se faz.
+
+**Implementada no Módulo 04** (`src/cena/degradacao.ts`). Os itens 1 a 4 são
+automáticos: o ambiente sobe um degrau quando o quadro passa do piso de 45
+quadros por segundo por mais de meio segundo seguido, ou quando a média de dois
+segundos fica 25% acima do teto do regime, e espera 3 s antes de considerar o
+próximo. Não desce sozinho — oscilar entre níveis seria pior do que ficar num
+nível estável. O item 5 nunca é automático, porque muda a tarefa no meio de uma
+montagem: só entra pela tecla `G`, que percorre os níveis 0 a 5 e reinicia a
+montagem ao entrar ou sair do 5. O painel de custo mostra o nível e o motivo.
 
 **Teto do custo do quadro.** Declarado no Módulo 03, antes de haver conteúdo
 pesado, em `src/cena/orcamento.ts`, e exibido dentro da cena pelo painel de custo:
@@ -382,7 +412,35 @@ o realce de mira acender só a peça mirada. É a "repetição cara" descrita ac
 a troca por instâncias ainda não foi feita. A medição na máquina do laboratório
 ainda não foi feita.
 
+**Medido no Módulo 04**, com a cena modelada, a bancada importada, o HDRI e as
+sombras dinâmicas, na mesma máquina do Módulo 03:
+
+| Item | Valor |
+| --- | --- |
+| Navegador | Chromium 158, janela de 1280 × 800, Intel UHD integrada (ANGLE, Direct3D 11), monitor de 144 Hz |
+| Intervalo entre quadros | 6,9 ms (preso ao monitor), pior de 7,7 a 7,9 ms em 180 quadros, com o trilho vazio e com a montagem completa |
+| Trabalho de CPU por quadro | perto de 1,2 ms |
+| Triângulos por quadro, nível 0 | 4.988 — a passada de sombra desenha a cena uma segunda vez |
+| Triângulos por quadro, nível 1 (sem sombras) | 2.556 |
+| Chamadas de desenho, nível 0 / 1 / 4 / 5 | 133 / 75 / 59 / 43 |
+
+O realce de mira deixou de depender de material próprio: agora é uma casca de
+contorno 2 mm maior, desenhada só quando a peça é mirada. Com isso os oito
+unipolares passaram a compartilhar geometria e material — a "repetição barata"
+desta seção. As chamadas continuam uma por malha; juntar em `InstancedMesh`
+custaria a troca de pai individual, que é o que a tarefa usa para encaixar.
+
+**O que esta medição não é.** É a máquina de um integrante, e não a do
+laboratório; e não houve sessão de visor nem de câmera, então os tetos de
+13,9 ms (visor) e de câmera continuam sem número medido. O bloco 7 só fecha com
+essas três medições.
+
 ## 11. Erros, limites e degradação
+
+**Estado no Módulo 04.** Os quatro casos abaixo estão implementados em
+`src/ar.ts`, `src/controllers.ts` e `src/scene.ts`. Nenhum foi exercitado num
+aparelho real: na máquina de teste o navegador respondeu que não faz
+`immersive-vr` nem `immersive-ar`, e é essa resposta que o botão mostra.
 
 **O aparelho não suporta o regime pedido.** O ambiente abre no regime de tela e
 mostra, na própria página, o que foi perguntado ao aparelho e o que ele
@@ -416,14 +474,21 @@ seleciona nada — a mesa real limita o giro, e a cena não finge o contrário.
 
 | Arquivo | Origem | Licença | Endereço |
 | --- | --- | --- | --- |
-| Disjuntor unipolar (`.glb`) | "Miniature Circuit Breaker", de GeniusPilot2016 | CC BY 4.0, exige atribuição | sketchfab.com/3d-models/miniature-circuit-breaker-495b1a72038846b99286f7b96a157c1d |
-| Disjuntor bipolar e DR (`.glb`) | "Molded Case Circuit Breaker", de GeniusPilot2016 | CC BY 4.0, exige atribuição | sketchfab.com/3d-models/molded-case-circuit-breaker-0fad56b7b6e747f38338b5988e3863c0 |
-| Bancada de apoio (`.glb`) | "Wooden Table 01", de Poly Haven | CC0 | polyhaven.com/a/wooden_table_01 |
-| Material de metal escovado (trilho) | ambientCG | CC0 | ambientcg.com |
-| Material de plástico fosco (módulos) | ambientCG | CC0 | ambientcg.com |
-| Iluminação de ambiente (`.hdr`) | Poly Haven | CC0 | polyhaven.com/hdris |
-| Som de clique de encaixe | Freesound, com filtro CC0 | CC0 | freesound.org |
-| Etiquetas de circuito (atlas) | construído pelo grupo | próprio | — |
+| Bancada de apoio (`public/modelos/bancada/`, glTF com 3 mapas de 1024) | "Wooden Table 01", de Poly Haven | CC0 | polyhaven.com/a/WoodenTable_01 |
+| Iluminação de ambiente (`public/ambiente/studio_small_09_1k.hdr`) | "Studio Small 09", de Poly Haven | CC0 | polyhaven.com/a/studio_small_09 |
+| Módulos, trilho, placa, pente, bornes, espelho, bandeja | construídos pelo grupo, por código (`src/cena/modelos.ts`) | próprio | — |
+| Metal escovado (trilho), chapa pintada (placa), plástico fosco (módulos) | texturas desenhadas por código (`src/cena/texturas.ts`) | próprio | — |
+| Etiquetas de circuito (atlas) | construído pelo grupo (`src/cena/texturas.ts`) | próprio | — |
+| Som de clique de encaixe | sintetizado por código, 80 ms (`src/cena/som.ts`) | próprio | — |
+
+**O que saiu da tabela no Módulo 04, e por quê.** Os dois modelos do Sketchfab
+("Miniature Circuit Breaker" e "Molded Case Circuit Breaker", ambos de
+GeniusPilot2016, CC BY 4.0) não entraram no repositório: os módulos passaram a
+ser modelados por código (ver seção 3). Os materiais do ambientCG e o clique do
+Freesound foram trocados por texturas e som feitos pelo grupo, que dispensam
+download e licença. A atribuição dos modelos do Sketchfab continua no
+`README.md`, marcada como registro do que foi avaliado — sem o arquivo no
+repositório, a CC BY não obriga nada, mas o histórico da escolha fica.
 
 **Regra de aceitação de ativo:** só entra no repositório arquivo cuja licença
 permita redistribuição. Em consequência, o GrabCAD está fora, apesar de ser a
@@ -448,11 +513,30 @@ conferidos na página de origem: ambos são de GeniusPilot2016 e ambos estão so
 CC BY 4.0. A bancada é CC0 e não exige atribuição; o crédito que ela recebe no
 `README.md` é cortesia do grupo, não obrigação de licença.
 
-**Contagem dos modelos escolhidos, contra o teto da seção 10.** O unipolar tem
-2.000 triângulos e o corpo largo tem 2.700 — números conferidos na página de
-origem, ambos abaixo dos tetos de 3.000 e 5.000. A soma da cena inteira, refeita
-instância por instância a partir da tabela da seção 3 e já com os bornes
-superiores que esta seção acrescenta:
+**Soma de triângulos, medida no Módulo 04.** Os números abaixo foram lidos das
+geometrias carregadas no navegador, peça por peça, e não estimados. A soma do
+Módulo 03 (24.442, com os modelos do Sketchfab) fica registrada logo depois,
+como histórico.
+
+| Peça | Instâncias | Triângulos cada | Subtotal |
+| --- | --- | --- | --- |
+| Disjuntor unipolar (corpo, clipe, alavanca, etiqueta, 2 bornes superiores) | 8 | 90 | 720 |
+| Disjuntor geral bipolar | 1 | 90 | 90 |
+| Dispositivo diferencial (com botão de teste) | 1 | 102 | 102 |
+| Bancada de apoio (importada, medida no arquivo) | 1 | 952 | 952 |
+| Placa de fundo | 1 | 12 | 12 |
+| Trilho DIN (perfil chapéu extrudado, com marca de origem) | 1 | 56 | 56 |
+| Borne de terminal (perfil com parafusos) | 6 | 52 | 312 |
+| Barramento pente (espinha e oito dentes) | 1 | 108 | 108 |
+| Espelho frontal (moldura com janela) | 1 | 64 | 64 |
+| Bandeja de peças (fundo e quatro paredes) | 1 | 60 | 60 |
+| **Total** | **32 instâncias** | | **2.476** |
+
+São **cerca de 2,5 mil triângulos**, a 1,7% do teto de 150 mil — o painel da
+cena mede 2.556 sem sombras, e a diferença é a lâmpada da placa e o contorno da
+peça mirada. A bancada, único arquivo importado, responde por 38% da cena.
+
+*Histórico — soma do Módulo 03, com os modelos do Sketchfab:*
 
 | Peça | Instâncias | Triângulos cada | Subtotal |
 | --- | --- | --- | --- |
@@ -476,8 +560,9 @@ declarava antes de a soma ser feita peça a peça. Os importados respondem por
 própria desta cena é barata a ponto de não disputar o orçamento, e quem o gasta
 são os três arquivos que vêm de fora — o bipolar e o DR saem do mesmo `.glb`.
 
-Duas ressalvas honestas sobre a tabela. A bancada entra com 2.150 triângulos medidos
-diretamente do modelo "Wooden Table 01" do Poly Haven, fechando o orçamento real da cena.
+Duas ressalvas honestas sobre a tabela histórica. A bancada entrava com 2.150 triângulos,
+número que o arquivo não confirma: aberto no Módulo 04, o "Wooden Table 01" tem 952
+triângulos (2.856 índices). Os 2.150 ficam como teto na seção 10.
 As peças por código continuam em 892 triângulos por estimativa de projeto lida da seção 4,
 pois ainda serão construídas. Levando tudo ao pior caso, com cada peça encostada no seu
 teto da seção 10, a cena chegaria a 52.350 triângulos: ainda pouco mais de um terço do
@@ -493,7 +578,13 @@ Decisão tomada: os bornes superiores entram como geometria construída por cód
 — são dois prismas de 5 × 4 mm por módulo — acrescentados ao modelo importado.
 O custo é desprezível e o encaixe do pente ganha uma superfície de verdade.
 
-**Plano B, se as duas peças largas não servirem.** O corpo do "Molded Case" é de
+**A bancada importada e a medida da seção 4.** O "Wooden Table 01" é uma mesa
+de centro de 1,80 × 0,66 × 0,55 m. Ela entra na cena por escala não uniforme
+(0,67 na largura, 1,64 na altura, 0,91 na profundidade) para ter o tampo de
+1,2 × 0,6 m a 0,9 m do chão. As pernas ficam mais altas do que no original:
+foi a forma de manter a medida decidida sem trocar de modelo.
+
+**Plano B, se as duas peças largas não servirem** — *executado no Módulo 04.* O corpo do "Molded Case" é de
 um disjuntor de caixa moldada, e não de um DR de dois módulos: ele serve pela
 proporção, não pela fidelidade. Se na montagem ele destoar, os dois módulos
 largos passam a ser construídos por código a partir das medidas da seção 4, e a
@@ -511,12 +602,12 @@ Cada linha diz o que estará **funcionando** ao fim do bloco.
 | --- | --- |
 | 1 — entregue | A sonda de capacidades e o relatório que se lê no próprio aparelho: o ambiente já sabe dizer em que regimes aquele aparelho entra e o que ele concedeu. |
 | Módulo 03 — entregue | As 32 instâncias da seção 3 em geometria crua e escala em metros, montadas como árvore; a troca de pai que preserva a posição no mundo, conferida em números (`npm run conferir`); o laço por tempo transcorrido e o painel de custo do quadro dentro da cena. Não é o bloco 2 como escrito: ver "Decisões que mudaram" na seção 14. |
-| 2 | Placa, trilho e um disjuntor na tela, com órbita do mouse. Nada de interação; o que se testa é o orçamento e a escala em metros. |
-| 3 | Apanhar, girar e encaixar um módulo, com o passo de 17,5 mm e as três recusas da seção 8 já distintas. |
-| 4 | Os dez módulos nas doze posições, as sete condições de sucesso da seção 6, e o retorno completo. A tarefa fecha na tela, do início ao fim. |
-| 5 | A mesma tarefa dentro do visor, com raio de controle e a vista inferior por movimento de cabeça. |
-| 6 | A mesma tarefa pela câmera, ancorada na mesa real, com a perda de rastreamento tratada como na seção 11. |
-| 7 | Orçamento medido nos três regimes, ordem de degradação implementada e tolerâncias fixadas com o registro dos testes. |
+| 2 — entregue no Módulo 04 | Cena modelada por código, bancada e HDRI importados, órbita do mouse, orçamento medido (seção 10). |
+| 3 — entregue no Módulo 04 | Apanhar, girar (tecla `R`, roda ou dois dedos) e encaixar no passo de 17,5 mm, com as três recusas da seção 8 distintas, deslizar e retirar. |
+| 4 — entregue no Módulo 04 | Os dez módulos, pente, bornes e espelho; as sete condições da seção 6 no relatório dentro da cena; alavancas em sequência e luz da placa. A tarefa fecha na tela, do início ao fim. |
+| 5 — código pronto, falta o aparelho | Controles com raio de 1,2 m, apanhar com o pulso, deslizar pelo raio, alcance de 0,7 m e bandeja que acompanha a pessoa. Falta abrir num visor e rodar o teste de folga com cinco pessoas. |
+| 6 — código pronto, falta o aparelho | Ancoragem por hit-test e âncora, perda de rastreamento, reancorar e permissão negada. Falta abrir num celular e medir a mesa do laboratório. |
+| 7 — parcial | Degradação implementada (seção 10) e orçamento medido na tela. Faltam a medição no visor, na câmera e na máquina do laboratório, e a fixação das folgas com o teste. |
 
 A regra que organiza a tabela: sempre existe algo que roda. Ao fim de qualquer
 bloco, o ambiente abre e responde — pobre, mas de pé. Nada do que importa está
@@ -533,16 +624,17 @@ concentrado no bloco 7; o que está lá é medição e ajuste do que já funcion
 | Um visor para vários grupos: pode não haver aparelho na semana necessária | o regime de tela é o caminho crítico e não depende de visor; o bloco 5 pode trocar de lugar com o 6 | contínuo |
 | A mesa do laboratório é clara e lisa, e o rastreamento se perde nela | testar com uma folha de jornal sobre o tampo e medir em quantos segundos perde | bloco 6 |
 | O passo de 17,5 mm pode ser fino demais para o toque no celular | medir a área de toque necessária; se não couber, aumentar só a zona de toque, nunca a escala da cena | bloco 6 |
-| O orçamento de 150 mil triângulos pode não se sustentar com vídeo integrado | medir no bloco 2, com um módulo, e extrapolar antes de importar os dez | bloco 2 |
+| O orçamento de 150 mil triângulos pode não se sustentar com vídeo integrado | **fechado no Módulo 04**: a cena inteira tem 2,5 mil triângulos e roda presa aos 144 Hz do monitor em vídeo integrado | — |
+| Nada dos regimes de visor e câmera foi aberto em aparelho real | abrir com o visor do laboratório e com um celular Android com ARCore; registrar no README o que abriu e o que não abriu | blocos 5 e 6 |
 
 ### Decisões em aberto
 
 | Decisão | Como será tomada | Quando |
 | --- | --- | --- |
 | Valor final da folga perpendicular ao trilho | medindo, com o teste de três valores descrito na seção 7 | bloco 5 |
-| Se o giro da peça na tela usa tecla ou dois dedos | testando com quem nunca viu a cena | bloco 3 |
+| Se o giro da peça na tela usa tecla ou dois dedos | **as duas ficaram** (tecla `R` gira 90°; roda ou dois dedos, 15°); falta ver com quem nunca viu a cena qual é usada | teste do bloco 5 |
 | Se a etiqueta de recusa fica presa ao trilho ou à peça | testando as duas dentro do visor: a presa ao trilho pode ficar fora do campo de visão | bloco 5 |
-| Se os bornes entram nesta versão ou saem do escopo | depende da medição de orçamento do bloco 2 | bloco 4 |
+| Se os bornes entram nesta versão ou saem do escopo | **decidido: entram.** A medição do bloco 2 deu folga de sobra | — |
 | Meta de quadros própria do regime de câmera | medindo no celular, no bloco 6; até lá o teto é o da tela | bloco 6 |
 
 ### Decisões que mudaram desde o Módulo 01
@@ -561,6 +653,14 @@ concentrado no bloco 7; o que está lá é medição e ajuste do que já funcion
 | Medidas de pente, espelho, clipe, bandeja e perfil do trilho | ausentes | fixadas | a árvore precisa de tamanho para todo objeto | 4 |
 | Declaração dos três regimes | só o comportamento de cada regime | também o espaço de referência, o que se rastreia e contra o que se registra | o passo 3 do Módulo 01 pede os três itens por regime, e a seção 9 não os tinha | 9 |
 | Teto do custo do quadro | só em quadros por segundo | também em milissegundos por regime, exibido na cena | o teto tem de existir no código antes do conteúdo pesado | 10 |
+| Origem dos módulos (Módulo 04) | modelos do Sketchfab, plano B só para os largos | todos construídos por código, a partir do perfil lateral DIN | os modelos exigem conta para baixar, o largo não era um DR, e o perfil por código custa 90 triângulos por módulo | 3, 12 |
+| Bancada, triângulos | 2.150 "medidos" | 952, contados no arquivo | o número anterior não confere com o arquivo | 10, 12 |
+| Materiais do ambientCG e clique do Freesound | baixados | texturas desenhadas e som sintetizado por código | dispensam download e licença; o teto de mapas da seção 10 fica com folga | 12 |
+| Item 4 da degradação | desligar os modelos importados | trocar o perfil detalhado pelo prisma | não há mais módulo importado para desligar | 10 |
+| Peça recusada | "volta para a mão" | fica solta onde foi largada, 30 mm afastada da placa | com mouse ou gatilho, prender a peça depois de a pessoa soltar seria pior | 8 |
+| Etiqueta de recusa na tela | 40 mm | 100 mm só na tela; 40 mm no visor e na câmera | 40 mm a 0,6 m dão uns 45 pixels, ilegíveis | 8 |
+| Realce de mira | material próprio por malha, emissivo | casca de contorno 2 mm maior | permite que os oito unipolares compartilhem material | 8, 10 |
+| Botão do regime de câmera | `ARButton` do three.js | botão próprio | o `ARButton` não distingue permissão negada, e a seção 11 pede dois tratamentos | 11 |
 
 ### Tentado e abandonado
 
@@ -569,6 +669,8 @@ concentrado no bloco 7; o que está lá é medição e ajuste do que já funcion
 | Avançar a cena com `THREE.Clock` (código inicial) | está obsoleto desde a r183 e mede com um relógio próprio, que não é o do quadro; hoje o avanço sai do `timestamp` do `setAnimationLoop`, que no visor é o do quadro XR |
 | Apanhar e soltar com `controller.attach` / `scene.attach` direto | a conta ficava escondida e a posição antes e depois não era conferida; hoje as duas passam por `trocarDePai`, que registra os números e recusa ciclo e escala nula |
 | Cena de exemplo com cinco cubos com coordenadas absolutas | não tinha tarefa nem os objetos do inventário; foi substituída pela árvore da seção 3 |
+| Arrastar módulo encaixado levando a raiz até o cursor | quem pegava o módulo pelo alto do corpo o arrancava do trilho na hora: o cursor ficava 36 mm acima do eixo, além dos 25 mm de retirada. Hoje o arrasto guarda a distância entre o ponto agarrado e a raiz, no mouse e no raio do visor |
+| Contar no teste de tolerância os encaixes do atalho `E` | gravava um registro de "0 tentativas em 0 s"; o teste mede a pessoa, e o atalho ficou fora da contagem |
 
 ### Declaração de uso de ferramentas de inteligência artificial
 
@@ -586,3 +688,16 @@ apareceu a ressalva dos bornes não modelados, que virou decisão de projeto.
 
 A escolha da cena, as regras de ordem da seção 6 e a ordem de degradação da
 seção 10 são decisões do grupo, e são as que o grupo precisa saber defender.
+
+**Módulo 04.** O código dos blocos 2 a 7 (modelagem por código, interação nos
+três regimes, regras de encaixe, degradação) e as atualizações deste documento
+nas seções 3, 7 a 14 foram escritos com o Claude (Anthropic, Claude Code). O que
+foi conferido: as regras de encaixe e as sete condições por
+`npm run conferir`, e a tarefa completa no regime de tela, com arrasto real do
+mouse, em Chromium — encaixe, as três recusas, deslizar, retirar, a trava do
+pente, a vista inferior e os cinco níveis de degradação. **O que não foi
+conferido**, e o grupo precisa fazer antes da entrega: abrir os regimes de visor
+e de câmera em aparelho, medir na máquina do laboratório, rodar o teste de folga
+com cinco pessoas, e rever as decisões que mudaram nesta rodada (tabela acima),
+que foram tomadas na implementação e precisam ser assumidas — ou revertidas —
+pelo grupo.

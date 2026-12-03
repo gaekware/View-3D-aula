@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "conferir": "node --experimental-strip-types --no-warnings scripts/conferir-troca-de-pai.ts && node --experimental-strip-types --no-warnings scripts/conferir-relogio.ts"
+    "conferir": "node --experimental-strip-types --no-warnings scripts/conferir-troca-de-pai.ts && node --experimental-strip-types --no-warnings scripts/conferir-relogio.ts && node --experimental-strip-types --no-warnings scripts/conferir-regras.ts"
   },
   "devDependencies": {
     "@types/three": "^0.185.4",

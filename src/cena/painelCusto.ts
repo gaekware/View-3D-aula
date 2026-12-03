@@ -31,10 +31,12 @@ export class PainelCusto {
   lenta = false;
   instancias = 0;
   troca: TrocaDePai | null = null;
+  /** Nível da ordem de degradação da seção 10, e por que foi tomado. */
+  degradacao = 'degradação 0';
 
-  constructor(largura = 0.3, altura = 0.225) {
+  constructor(largura = 0.3, altura = 0.253) {
     this.canvas.width = 640;
-    this.canvas.height = 480;
+    this.canvas.height = 540;
     this.ctx = this.canvas.getContext('2d')!;
     this.textura = new THREE.CanvasTexture(this.canvas);
     this.textura.colorSpace = THREE.SRGBColorSpace;
@@ -92,6 +94,7 @@ export class PainelCusto {
     linha(`triângulos ${this.triangulos.toLocaleString('pt-BR')} / ${TETO_TRIANGULOS.toLocaleString('pt-BR')}`);
     linha(`chamadas ${this.chamadas} · instâncias ${this.instancias}`);
     linha(`avanço por ${this.modo}${this.lenta ? ' · MÁQUINA LENTA' : ''}`, this.modo === 'quadros' || this.lenta ? '#f59e0b' : '#a8b0c2');
+    linha(this.degradacao, this.degradacao.endsWith(' 0') ? '#a8b0c2' : '#f59e0b', 24);
 
     if (this.troca) {
       const t = this.troca;
